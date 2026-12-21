@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -11,13 +10,14 @@ public partial class MainWindow : Window
     private readonly List<Row> _rows = Row.Demo().ToList();
     private readonly EditSession<Row> _session = new(row => row.Original);
     private bool _expanded = true;
-    private readonly Dictionary<(int, string), RowGroup> _groups = new();
+    private readonly Dictionary<string, RowGroup> _groups = new();
     private static bool IsVisibleRow(Row row) => row.Group.Expanded;
 
     public MainWindow()
     {
         InitializeComponent();
         DataContext = this;
+        SetupGrouping();
         SetupEditing();
         Refresh();
     }
@@ -28,26 +28,22 @@ public partial class MainWindow : Window
         foreach (var row in _rows)
         {
             row.Current = _session[row];
-            var title = GroupBy.SelectedIndex switch
-            {
-                1 => row.Family,
-                2 => $"{(row.Code == "" ? "Uden kode" : row.Code)} · {row.Category}",
-                3 => row.IsMissing ? "Uden ID" : row.Id,
-                _ => row.Category
-            };
-            var key = (GroupBy.SelectedIndex, title);
+            var values = _grouping.Select(field => field.Read(row)).ToArray();
+            var (key, title) = Sheet.Group(values);
             if (!_groups.TryGetValue(key, out var group))
                 _groups[key] = group = new RowGroup(title, _expanded);
             row.Group = group;
         }
-        var rows = _rows.Where(r => r.Matches(query) && (Filter.SelectedIndex switch
-            {
-                1 => r.IsMissing,
-                2 => r.IsChanged,
-                _ => true
-            }))
-            .OrderBy(r => r.Group.Title).ThenBy(r => r.IsMissing).ThenBy(r => r.Id)
-            .ThenBy(r => r.Family).ThenBy(r => r.Type).ThenBy(r => r.System).ToList();
+        var matches = _rows.Where(r => r.Matches(query)).ToList();
+        AllRows.Content = $"Alle  {matches.Count}";
+        Missing.Content = $"Mangler kode  {matches.Count(r => r.IsMissing)}";
+        Changed.Content = $"Ændret  {matches.Count(r => r.IsChanged)}";
+        Unknown.Content = $"Ukendt kode  {matches.Count(r => r.UnknownCode)}";
+        var filter = Missing.IsChecked == true ? RowFilter.Missing :
+                     Changed.IsChecked == true ? RowFilter.Changed :
+                     Unknown.IsChecked == true ? RowFilter.Unknown : RowFilter.All;
+        var rows = SheetView.Sort(matches.Where(r => SheetView.Matches(r, filter)),
+            _sort.Select(s => (new Func<Row, object?>(s.Field.Property.GetValue), s.Descending)));
 
         Row? previous = null;
         foreach (var row in rows)
@@ -57,19 +53,23 @@ public partial class MainWindow : Window
             previous = row;
         }
         var view = new ListCollectionView(rows);
-        view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(Row.Group)));
+        if (_grouping.Count > 0)
+            view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(Row.Group)));
         GridData.ItemsSource = view;
+        UpdateSortIndicators();
+        Totals.Text = $"{rows.Count} rækker · {rows.Sum(r => r.Count)} objekter";
         var changes = _rows.Where(r => r.IsChanged).ToList();
-        Status.Text = $"{rows.Count} rækker · {rows.Sum(r => r.Count)} objekter vist     " +
+        Status.Text = "Demo · Ingen skrivning til Revit     " +
                       $"Ændret i alt: {changes.Count} rækker · {changes.Sum(r => r.Count)} objekter";
     }
 
     private void SearchChanged(object sender, TextChangedEventArgs e)
     {
+        SearchHint.Visibility = Search.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         if (IsLoaded) Refresh();
     }
 
-    private void OptionsChanged(object sender, SelectionChangedEventArgs e)
+    private void FilterChanged(object sender, RoutedEventArgs e)
     {
         if (IsLoaded) Refresh();
     }
@@ -78,7 +78,13 @@ public partial class MainWindow : Window
     {
         _expanded = !_expanded;
         foreach (var group in _groups.Values) group.Expanded = _expanded;
-        if (sender is Button button) button.Content = _expanded ? "Fold alle sammen" : "Fold alle ud";
+        UpdateFoldButton();
+    }
+
+    private void UpdateFoldButton()
+    {
+        FoldLabel.Text = _expanded ? "Fold alle sammen" : "Fold alle ud";
+        FoldIcon.RenderTransform = new System.Windows.Media.RotateTransform(_expanded ? 0 : 180);
     }
 
     private void Apply(IEnumerable<(Row Row, string Field, string Value)> edits)
@@ -115,7 +121,7 @@ public partial class MainWindow : Window
     private void ResetClick(object sender, RoutedEventArgs e)
     {
         if (!_rows.Any(r => r.IsChanged) || MessageBox.Show(this,
-                "Vil du kassere alle ændringer i demoen?", "QuickCode",
+                "Vil du kassere alle ændringer i demoen?", "ING QuickCode",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         _session.Reset();
         Refresh();

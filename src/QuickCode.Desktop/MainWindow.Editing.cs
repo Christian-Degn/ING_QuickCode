@@ -1,3 +1,4 @@
+using QuickCode.Core;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
@@ -38,6 +39,21 @@ public partial class MainWindow
 
     private void GridPreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (e.Key == Key.Escape && _grip != null)
+        {
+            _grip.CancelDrag();
+            e.Handled = true;
+            return;
+        }
+
+        if (Keyboard.Modifiers == ModifierKeys.None && e.Key == Key.Enter &&
+            e.OriginalSource is TextBox && GridData.SelectedCells.Count > 1)
+        {
+            e.Handled = true;
+            FillSelectedCells(true);
+            return;
+        }
+
         if (Keyboard.Modifiers != ModifierKeys.Control)
             return;
 
@@ -94,13 +110,12 @@ public partial class MainWindow
     private (Row Row, string Field, string Value)[] FillEdits(
         DataGridCellInfo cell, string field, string value)
     {
-        return GridData.SelectedCells
+        var rows = GridData.SelectedCells
             .Append(cell)
             .Where(selected => selected.Item is Row row && IsVisibleRow(row) &&
                                EditableField(selected.Column) == field)
-            .Select(selected => (Row: (Row)selected.Item, Field: field, Value: value))
-            .Distinct()
-            .ToArray();
+            .Select(selected => (Row)selected.Item);
+        return Sheet.Fill(rows, field, value);
     }
 
     private void CopyCells()
@@ -229,7 +244,7 @@ public partial class MainWindow
             return null;
 
         var field = binding.Path?.Path;
-        return field is nameof(Row.Code) or nameof(Row.Number) or nameof(Row.CodeDescription) or
+        return field is nameof(Row.Code) or nameof(Row.Number) or
             nameof(Row.IdDescription) or nameof(Row.Id) or nameof(Row.Name)
             ? field
             : null;

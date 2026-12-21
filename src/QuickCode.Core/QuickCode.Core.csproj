@@ -4,4 +4,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="BIMTypeCode2022DK.tsv" LogicalName="BIMTypeCode2022DK.tsv" />
+  </ItemGroup>
 </Project>

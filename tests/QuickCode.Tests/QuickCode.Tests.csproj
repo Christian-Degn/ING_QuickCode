@@ -18,6 +18,8 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/QuickCode.Core/QuickCode.Core.csproj" />
+    <Compile Include="../../src/QuickCode.Desktop/Row.cs" Link="Row.cs" />
+    <Compile Include="../../src/QuickCode.Desktop/SheetView.cs" Link="SheetView.cs" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

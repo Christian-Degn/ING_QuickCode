@@ -3,7 +3,6 @@ namespace QuickCode.Core;
 public sealed record Classification(
     string Code = "",
     string Number = "",
-    string CodeDescription = "",
     string IdDescription = "")
 {
     private string _code = NormalizeCode(Code);
@@ -19,6 +18,24 @@ public sealed record Classification(
     {
         get => _number;
         init => _number = NormalizeNumber(value);
+    }
+
+    public string CodeDescription => Descriptions.GetValueOrDefault(Code, "");
+    public bool UnknownCode => Code.Length > 0 && !Descriptions.ContainsKey(Code);
+
+    private static readonly Dictionary<string, string> Descriptions = LoadDescriptions();
+
+    private static Dictionary<string, string> LoadDescriptions()
+    {
+        using var stream = typeof(Classification).Assembly.GetManifestResourceStream("BIMTypeCode2022DK.tsv")!;
+        using var reader = new StreamReader(stream);
+        var result = new Dictionary<string, string>();
+        while (reader.ReadLine() is { } line)
+        {
+            var parts = line.Split((char)9);
+            result.Add(parts[0], parts[1]);
+        }
+        return result;
     }
 
     public string Id => Code.Length == 0 || Number.Length == 0 ? "" : Code + Number;
@@ -43,7 +60,6 @@ public sealed record Classification(
         {
             nameof(Code) => this with { Code = value },
             nameof(Number) => this with { Number = value },
-            nameof(CodeDescription) => this with { CodeDescription = value },
             nameof(IdDescription) => this with { IdDescription = value },
             nameof(Id) => EditId(value),
             nameof(Name) => EditName(value),

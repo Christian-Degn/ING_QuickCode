@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <AssemblyName>ING-QuickCode</AssemblyName>
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
@@ -9,7 +10,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Resource Include="Fonts/Inter-Bold.ttf" />
+    <Resource Include="Fonts/LICENSE.txt" />
     <ProjectReference Include="../QuickCode.Core/QuickCode.Core.csproj" />
-    <Resource Include="Logo.png" />
   </ItemGroup>
 </Project>
