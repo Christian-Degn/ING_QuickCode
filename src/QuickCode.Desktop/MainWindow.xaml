@@ -1,0 +1,295 @@
+<Window x:Class="QuickCode.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ING QuickCode" Height="810" Width="1440" MinHeight="550" MinWidth="930"
+        WindowStartupLocation="CenterScreen" Language="da-DK"
+        Background="#FFFFFF" Foreground="#233943" FontFamily="Segoe UI" FontSize="13"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+    <Window.Resources>
+        <SolidColorBrush x:Key="ToolbarBrush" Color="#2B4752" />
+        <SolidColorBrush x:Key="GroupBrush" Color="#3F5865" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#A19C62" />
+        <SolidColorBrush x:Key="LineBrush" Color="#DEE5E7" />
+
+        <Style x:Key="ToolbarLabel" TargetType="Label">
+            <Setter Property="Foreground" Value="#EDF3F5" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Padding" Value="0,0,8,0" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+
+        <Style x:Key="ToolbarButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="Background" Value="{StaticResource GroupBrush}" />
+            <Setter Property="BorderBrush" Value="#687E89" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="Height" Value="29" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" CornerRadius="3" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" RecognizesAccessKey="True" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#536F7C" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#253C46" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                <Setter TargetName="Surface" Property="BorderThickness" Value="2" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.55" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CellText" TargetType="TextBlock">
+            <Setter Property="Margin" Value="7,0" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="CellEditor" TargetType="TextBox">
+            <Setter Property="Padding" Value="5,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Foreground" Value="#233943" />
+            <Setter Property="Background" Value="#EAF0F2" />
+            <Setter Property="BorderBrush" Value="#CCD9DE" />
+            <Setter Property="BorderThickness" Value="0,0,1,1" />
+            <Setter Property="Padding" Value="7,0" />
+            <Setter Property="Height" Value="31" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
+        <Style TargetType="DataGridCell">
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#DBE9EE" />
+                    <Setter Property="Foreground" Value="#173742" />
+                </Trigger>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource GroupBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="DataGridRow">
+            <Setter Property="Background" Value="White" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsGrey}" Value="True">
+                    <Setter Property="Background" Value="#E8E8E8" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsMissing}" Value="True">
+                    <Setter Property="Background" Value="#FFF2C4" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsChanged}" Value="True">
+                    <Setter Property="Background" Value="#DFF1DE" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="75" />
+            <RowDefinition Height="55" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="39" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="20,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Image Source="Logo.png" Width="104" Height="44" Stretch="Uniform" VerticalAlignment="Center"
+                   AutomationProperties.Name="ING" />
+            <Border Grid.Column="1" Width="1" Height="32" Margin="14,0,17,0" Background="{StaticResource LineBrush}" />
+            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                <TextBlock Text="QuickCode" FontSize="26" FontWeight="SemiBold" />
+                <TextBlock Text="BIMTypeCode 2022 DK" Foreground="#526B75" FontSize="12" />
+            </StackPanel>
+            <Border Grid.Column="3" VerticalAlignment="Center" BorderBrush="{StaticResource AccentBrush}"
+                    BorderThickness="2,0,0,0" Padding="10,4,0,4" >
+                <StackPanel>
+                    <TextBlock Text="Demo med testdata" FontWeight="SemiBold" FontSize="12" />
+                    <TextBlock Text="Ingen skrivning til Revit · Ctrl + Enter udfylder markeringen" Foreground="#526B75" FontSize="12" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="1" Background="{StaticResource ToolbarBrush}" BorderBrush="{StaticResource AccentBrush}"
+                BorderThickness="0,0,0,2" Padding="20,0">
+            <DockPanel LastChildFill="False">
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <Label Content="_Søg" Target="{Binding ElementName=Search}" Style="{StaticResource ToolbarLabel}" />
+                    <TextBox x:Name="Search" Width="184" Height="29" FontSize="12" Padding="7,0"
+                             VerticalContentAlignment="Center" TextChanged="SearchChanged"
+                             AutomationProperties.Name="Søg" />
+                    <Label Content="_Gruppér efter" Target="{Binding ElementName=GroupBy}" Margin="14,0,0,0"
+                           Style="{StaticResource ToolbarLabel}" />
+                    <ComboBox x:Name="GroupBy" Width="165" Height="29" FontSize="12" VerticalContentAlignment="Center"
+                              SelectedIndex="0" SelectionChanged="OptionsChanged" AutomationProperties.Name="Gruppér efter">
+                        <ComboBoxItem Content="Kategori" />
+                        <ComboBoxItem Content="Familie" />
+                        <ComboBoxItem Content="BIMTypeCode + Category" />
+                        <ComboBoxItem Content="BIMTypeID" />
+                    </ComboBox>
+                    <Label Content="_Vis" Target="{Binding ElementName=Filter}" Margin="14,0,0,0"
+                           Style="{StaticResource ToolbarLabel}" />
+                    <ComboBox x:Name="Filter" Width="100" Height="29" FontSize="12" VerticalContentAlignment="Center"
+                              SelectedIndex="0" SelectionChanged="OptionsChanged" AutomationProperties.Name="Vis rækker">
+                        <ComboBoxItem Content="Alle" />
+                        <ComboBoxItem Content="Mangler kode" />
+                        <ComboBoxItem Content="Ændret" />
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <Button Content="Fold alle sammen" Click="CollapseClick" Style="{StaticResource ToolbarButton}"
+                            ToolTip="Fold alle grupper ind eller ud" Margin="0,0,8,0" />
+                    <Button Content="Fortryd" Click="UndoClick" Style="{StaticResource ToolbarButton}"
+                            ToolTip="Fortryd seneste ændring (Ctrl+Z)" Margin="0,0,8,0" />
+                    <Button Content="Nulstil" Click="ResetClick" Style="{StaticResource ToolbarButton}"
+                            ToolTip="Gendan testdata" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <DataGrid x:Name="GridData" Grid.Row="2" AutoGenerateColumns="False" CanUserAddRows="False"
+                  CanUserDeleteRows="False" CanUserSortColumns="False" CanUserReorderColumns="False"
+                  SelectionMode="Extended" SelectionUnit="Cell" HeadersVisibility="Column"
+                  RowHeight="27" FontSize="12" Background="White" BorderThickness="0"
+                  GridLinesVisibility="All" HorizontalGridLinesBrush="{StaticResource LineBrush}"
+                  VerticalGridLinesBrush="{StaticResource LineBrush}" EnableRowVirtualization="True"
+                  VirtualizingPanel.IsVirtualizingWhenGrouping="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                  ClipboardCopyMode="None" AutomationProperties.Name="BIM-typer">
+            <DataGrid.GroupStyle>
+                <GroupStyle HidesIfEmpty="True">
+                    <GroupStyle.ContainerStyle>
+                        <Style TargetType="GroupItem">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="GroupItem">
+                                        <Expander IsExpanded="{Binding Name.Expanded, Mode=TwoWay}">
+                                            <Expander.Header>
+                                                <StackPanel Orientation="Horizontal" Margin="4,0">
+                                                    <TextBlock Text="{Binding Name.Title}" FontWeight="SemiBold" />
+                                                    <TextBlock Text="{Binding ItemCount, StringFormat=' ({0})'}" Foreground="#E3ECEF" Margin="6,0,0,0" />
+                                                </StackPanel>
+                                            </Expander.Header>
+                                            <Expander.Template>
+                                                <ControlTemplate TargetType="Expander">
+                                                    <DockPanel>
+                                                        <ToggleButton x:Name="HeaderSite" DockPanel.Dock="Top" Foreground="White"
+                                                                      IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                                            <ToggleButton.Template>
+                                                                <ControlTemplate TargetType="ToggleButton">
+                                                                    <Border x:Name="GroupHeader" Height="28" Background="{StaticResource GroupBrush}"
+                                                                            BorderThickness="3,0,0,0" BorderBrush="{StaticResource AccentBrush}" Padding="9,0">
+                                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                            <Path x:Name="Chevron" Data="M 0 0 L 4 4 L 0 8" Stroke="White" StrokeThickness="1.3"
+                                                                                  VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5" />
+                                                                            <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                                        </StackPanel>
+                                                                    </Border>
+                                                                    <ControlTemplate.Triggers>
+                                                                        <Trigger Property="IsChecked" Value="True">
+                                                                            <Setter TargetName="Chevron" Property="RenderTransform">
+                                                                                <Setter.Value>
+                                                                                    <RotateTransform Angle="90" />
+                                                                                </Setter.Value>
+                                                                            </Setter>
+                                                                        </Trigger>
+                                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                                            <Setter TargetName="GroupHeader" Property="Background" Value="#4C6875" />
+                                                                        </Trigger>
+                                                                    </ControlTemplate.Triggers>
+                                                                </ControlTemplate>
+                                                            </ToggleButton.Template>
+                                                            <ContentPresenter Content="{TemplateBinding Header}" />
+                                                        </ToggleButton>
+                                                        <ContentPresenter x:Name="GroupContent" ContentSource="Content" />
+                                                    </DockPanel>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsExpanded" Value="False">
+                                                            <Setter TargetName="GroupContent" Property="Visibility" Value="Collapsed" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Expander.Template>
+                                            <ItemsPresenter />
+                                        </Expander>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </GroupStyle.ContainerStyle>
+                </GroupStyle>
+            </DataGrid.GroupStyle>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Kategori" Binding="{Binding Category, Mode=OneWay}" Width="134" IsReadOnly="True"
+                                    ElementStyle="{StaticResource CellText}" />
+                <DataGridTextColumn Header="Familie" Binding="{Binding Family, Mode=OneWay}" Width="148" IsReadOnly="True"
+                                    ElementStyle="{StaticResource CellText}" />
+                <DataGridTextColumn Header="Type" Binding="{Binding Type, Mode=OneWay}" Width="139" IsReadOnly="True"
+                                    ElementStyle="{StaticResource CellText}" />
+                <DataGridTextColumn Header="System" Binding="{Binding System, Mode=OneWay}" Width="100" IsReadOnly="True"
+                                    ElementStyle="{StaticResource CellText}" />
+                <DataGridTextColumn Header="Antal" Binding="{Binding Count, Mode=OneWay}" Width="53" IsReadOnly="True"
+                                    ElementStyle="{StaticResource CellText}" />
+                <!-- The edit handler commits transactions. OneTime only reads the initial cell value. -->
+                <DataGridTextColumn Header="BIMTypeCode" Binding="{Binding Code, Mode=OneTime}" Width="95"
+                                    ElementStyle="{StaticResource CellText}" EditingElementStyle="{StaticResource CellEditor}" />
+                <DataGridTextColumn Header="BIMTypeNumber" Binding="{Binding Number, Mode=OneTime}" Width="108"
+                                    ElementStyle="{StaticResource CellText}" EditingElementStyle="{StaticResource CellEditor}" />
+                <DataGridTextColumn Header="BIMTypeCode-Description" Binding="{Binding CodeDescription, Mode=OneTime}" Width="166"
+                                    ElementStyle="{StaticResource CellText}" EditingElementStyle="{StaticResource CellEditor}" />
+                <DataGridTextColumn Header="BIMTypeID-Description" Binding="{Binding IdDescription, Mode=OneTime}" Width="150"
+                                    ElementStyle="{StaticResource CellText}" EditingElementStyle="{StaticResource CellEditor}" />
+                <DataGridTextColumn Header="BIMTypeID" Binding="{Binding Id, Mode=OneTime}" Width="96"
+                                    ElementStyle="{StaticResource CellText}" EditingElementStyle="{StaticResource CellEditor}" />
+                <DataGridTextColumn Header="BIMTypeName" Binding="{Binding Name, Mode=OneTime}" Width="*" MinWidth="145"
+                                    ElementStyle="{StaticResource CellText}" EditingElementStyle="{StaticResource CellEditor}" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <Border Grid.Row="3" Background="#F1F5F6" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="20,0">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Right" Margin="10,0,0,0">
+                    <Border Background="#E8E8E8" BorderBrush="#CFD3D3" BorderThickness="1" Width="10" Height="10" />
+                    <TextBlock Text="Bånd efter ID" FontSize="12" Margin="5,0,12,0" />
+                    <Border Background="#FFF2C4" BorderBrush="#DFCE94" BorderThickness="1" Width="10" Height="10" />
+                    <TextBlock Text="Mangler kode" FontSize="12" Margin="5,0,12,0" />
+                    <Border Background="#DFF1DE" BorderBrush="#BBD9BB" BorderThickness="1" Width="10" Height="10" />
+                    <TextBlock Text="Ændret" FontSize="12" Margin="5,0,0,0" />
+                </StackPanel>
+                <TextBlock x:Name="Status" VerticalAlignment="Center" FontSize="12" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
